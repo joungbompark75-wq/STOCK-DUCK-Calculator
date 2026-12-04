@@ -5,6 +5,7 @@ import {
   RISK_PRESETS,
   formatMoney,
 } from '../utils/calculator';
+import { FormattedNumberInput } from './FormattedNumberInput';
 
 interface CalculatorFormProps {
   input: CalculatorInput;
@@ -144,14 +145,12 @@ export function CalculatorForm({
             {formatMoney(input.capital, input.currency)}
           </span>
         </div>
-        <input
+        <FormattedNumberInput
           id="capital-input"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="any"
-          value={input.capital || ''}
-          onChange={(e) => onFieldChange('capital', Math.max(0, Number(e.target.value) || 0))}
+          value={input.capital}
+          min={0}
+          allowDecimal={input.currency === 'USD'}
+          onChange={(val) => onFieldChange('capital', val)}
           className="font-mono-num w-full rounded-xl border border-[#264653] bg-[#081217] px-3.5 py-2.5 text-base font-bold text-white focus:border-amber-400 focus:outline-none"
         />
         <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -181,15 +180,13 @@ export function CalculatorForm({
             {input.riskPct}%
           </span>
         </div>
-        <input
+        <FormattedNumberInput
           id="risk-input"
-          type="number"
-          inputMode="decimal"
-          min="0.1"
-          max="20"
-          step="0.1"
-          value={input.riskPct || ''}
-          onChange={(e) => onFieldChange('riskPct', Math.max(0.1, Number(e.target.value) || 0.1))}
+          value={input.riskPct}
+          min={0.1}
+          max={20}
+          allowDecimal
+          onChange={(val) => onFieldChange('riskPct', val)}
           className="font-mono-num w-full rounded-xl border border-[#264653] bg-[#081217] px-3.5 py-2.5 text-base font-bold text-white focus:border-amber-400 focus:outline-none"
         />
         <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -222,14 +219,12 @@ export function CalculatorForm({
           >
             매수 예정가
           </label>
-          <input
+          <FormattedNumberInput
             id="entry-input"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="any"
-            value={input.entry || ''}
-            onChange={(e) => onFieldChange('entry', Math.max(0, Number(e.target.value) || 0))}
+            value={input.entry}
+            min={0}
+            allowDecimal
+            onChange={(val) => onFieldChange('entry', val)}
             className="font-mono-num w-full rounded-xl border border-[#264653] bg-[#081217] px-3.5 py-2.5 text-base font-bold text-white focus:border-amber-400 focus:outline-none"
           />
         </div>
@@ -248,14 +243,12 @@ export function CalculatorForm({
               </span>
             )}
           </div>
-          <input
+          <FormattedNumberInput
             id="stop-input"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="any"
-            value={input.stop || ''}
-            onChange={(e) => onFieldChange('stop', Math.max(0, Number(e.target.value) || 0))}
+            value={input.stop}
+            min={0}
+            allowDecimal
+            onChange={(val) => onFieldChange('stop', val)}
             className="font-mono-num w-full rounded-xl border border-[#264653] bg-[#081217] px-3.5 py-2.5 text-base font-bold text-white focus:border-amber-400 focus:outline-none"
           />
         </div>
@@ -276,14 +269,12 @@ export function CalculatorForm({
             </span>
           )}
         </div>
-        <input
+        <FormattedNumberInput
           id="target-input"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="any"
-          value={input.target || ''}
-          onChange={(e) => onFieldChange('target', Math.max(0, Number(e.target.value) || 0))}
+          value={input.target}
+          min={0}
+          allowDecimal
+          onChange={(val) => onFieldChange('target', val)}
           className="font-mono-num w-full rounded-xl border border-[#264653] bg-[#081217] px-3.5 py-2.5 text-base font-bold text-white focus:border-amber-400 focus:outline-none"
         />
       </div>
