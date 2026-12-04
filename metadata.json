@@ -1,0 +1,6 @@
+{
+  "name": "STOCK DUCK · 2% 룰 매수 수량 계산기",
+  "description": "총 투자금과 손절가만으로 계좌를 지키는 적정 매수 수량, 손익비, 손익분기 승률을 실시간 계산하는 무료 주식 리스크 관리 웹앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

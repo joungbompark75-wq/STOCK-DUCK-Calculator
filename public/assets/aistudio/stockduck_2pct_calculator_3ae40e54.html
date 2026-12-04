@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STOCK DUCK · 2% 룰 매수 수량 계산기 (무료)</title>
+  <style>
+    :root {
+      --bg: #071318;
+      --card: #0e1e26;
+      --border: #1e3a46;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --mint: #34d399;
+      --red: #f87171;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; }
+    body {
+      margin: 0; padding: 20px 14px 48px;
+      background: radial-gradient(circle at 20% 10%, rgba(56,189,248,0.14), transparent 45%),
+                  radial-gradient(circle at 80% 90%, rgba(245,158,11,0.10), transparent 45%), var(--bg);
+      color: var(--text); min-height: 100vh;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45);
+      color: #fde047; font-size: 12px; font-weight: 800; margin-bottom: 8px;
+    }
+    h1 { font-size: 24px; margin: 4px 0 6px; font-weight: 900; }
+    .sub { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
+    .card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .row .field { margin-bottom: 0; }
+    label { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      background: #081217; border: 1.5px solid #264653; color: #fff;
+      font-size: 16px; font-weight: 700; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .presets { display: flex; gap: 8px; margin-top: 4px; }
+    .pbtn {
+      flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #264653;
+      background: #0b1920; color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .pbtn.active { background: rgba(245,158,11,0.2); border-color: var(--gold); color: #fde047; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat {
+      background: #081217; border: 1px solid #1e3a46; border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .stat.main {
+      grid-column: 1 / -1; border-color: rgba(52,211,153,0.5);
+      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(8,18,23,0.95));
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .stat-val { font-size: 28px; font-weight: 900; color: var(--mint); }
+    .stat.main .stat-val { font-size: 36px; }
+    .stat-sub { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+    .warn {
+      margin-top: 10px; padding: 11px 13px; border-radius: 10px;
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4);
+      font-size: 12.5px; color: #fde68a; line-height: 1.5; font-weight: 600;
+    }
+    .cta-box {
+      text-align: center; background: linear-gradient(135deg, #0f2530, #0a1920);
+      border: 1.5px solid rgba(245,158,11,0.45); border-radius: 16px; padding: 16px;
+    }
+    .cta-title { font-size: 15px; font-weight: 900; color: #fde047; margin-bottom: 6px; }
+    .cta-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px; }
+    .cta-btn {
+      display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none;
+      background: var(--gold); color: #090d16; font-size: 13px; font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="pill">STOCK DUCK · 무료 계좌 방어 도구</div>
+      <h1>2% 룰 매수 수량 계산기</h1>
+      <p class="sub">감으로 몰빵하지 마세요. 총 투자금과 손절가만 넣으면<br/>계좌가 깨지지 않는 <strong>딱 적정한 매수 수량</strong>을 바로 계산합니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="field">
+          <label>통화 단위</label>
+          <select id="currency">
+            <option value="KRW" selected>원화 (₩ · 한국주식)</option>
+            <option value="USD">달러 ($ · 미국주식)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>총 투자 계좌 금액</label>
+          <input id="capital" type="number" value="50000000" min="1" step="any" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>1회 최대 손실 허용 비율 (권장: 1% ~ 2%)</label>
+        <input id="riskPct" type="number" value="2" min="0.1" max="10" step="0.1" />
+        <div class="presets">
+          <button type="button" class="pbtn" data-risk="1">보수적 1%</button>
+          <button type="button" class="pbtn active" data-risk="2">표준 2% (권장)</button>
+          <button type="button" class="pbtn" data-risk="3">공격적 3%</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>매수 예정가</label>
+          <input id="entry" type="number" value="70000" min="0.01" step="any" />
+        </div>
+        <div class="field">
+          <label>손절 기준가 (필수)</label>
+          <input id="stop" type="number" value="63000" min="0.01" step="any" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label>목표 매도가 (선택 · 손익비 계산용)</label>
+        <input id="target" type="number" value="84000" min="0" step="any" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-grid">
+        <div class="stat main">
+          <div class="stat-label">적정 매수 수량 (이 수량만 사야 손절 시 계좌 -2% 이내)</div>
+          <div class="stat-val" id="outShares">142주</div>
+          <div class="stat-sub" id="outInvest">총 매수금액 9,940,000원 (계좌 비중 19.9%)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">1회 최대 손실 한도</div>
+          <div class="stat-val" style="color:var(--red);" id="outMaxLoss">1,000,000원</div>
+          <div class="stat-sub" id="outStopPct">손절폭 -10.0%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">손익비 (목표가 기준)</div>
+          <div class="stat-val" style="color:var(--blue);" id="outRR">1 : 2.0</div>
+          <div class="stat-sub" id="outMinWin">손익분기 승률 33.3%</div>
+        </div>
+      </div>
+      <div class="warn" id="adviceBox">
+        ✅ 손익비 1:2.0 이상! 10번 매매 중 4번만 맞히고 6번 손절해도 계좌는 플러스입니다.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div class="cta-title">🦆 STOCK DUCK 유튜브 · AI 주식연구소</div>
+      <div class="cta-desc">
+        이 계산기 사용법과 <strong>승률 90% 기법 팩트체크 영상</strong>은 유튜브에서 <strong>'STOCK DUCK'</strong>을 검색하세요!<br/>
+        (실시간 공포탐욕·종목 자동 스캐너 <strong>STOCK AI 컴파스</strong> 안내도 채널에서 확인하실 수 있습니다.)
+      </div>
+      <a class="cta-btn" href="https://www.youtube.com/channel/UCrd2NaqA2SWv1v_pzB6dY0w" target="_blank" rel="noopener">
+        ▶ STOCK DUCK 유튜브 채널 바로가기
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n, cur) => cur === 'USD'
+      ? '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+      : Math.round(n).toLocaleString('ko-KR') + '원';
+
+    function calc() {
+      const cur = $('currency').value;
+      const cap = Math.max(0, Number($('capital').value) || 0);
+      const risk = Math.max(0.1, Number($('riskPct').value) || 2);
+      const entry = Number($('entry').value) || 0;
+      const stop = Number($('stop').value) || 0;
+      const target = Number($('target').value) || 0;
+
+      const maxLoss = cap * (risk / 100);
+      $('outMaxLoss').textContent = fmt(maxLoss, cur);
+
+      if (entry <= 0 || stop <= 0 || stop >= entry) {
+        $('outShares').textContent = '입력 확인';
+        $('outInvest').textContent = '손절가는 매수가보다 낮아야 합니다.';
+        $('outStopPct').textContent = '손절폭 -';
+        $('outRR').textContent = '-';
+        $('outMinWin').textContent = '-';
+        $('adviceBox').textContent = '⚠️ 매수가보다 낮은 손절 기준가를 입력하면 적정 수량이 자동 계산됩니다.';
+        return;
+      }
+
+      const riskPerShare = entry - stop;
+      const stopPct = (riskPerShare / entry) * 100;
+      const shares = Math.floor(maxLoss / riskPerShare);
+      const invest = shares * entry;
+      const weight = cap > 0 ? (invest / cap) * 100 : 0;
+
+      $('outShares').textContent = shares.toLocaleString('ko-KR') + '주';
+      $('outInvest').textContent = `총 매수금액 ${fmt(invest, cur)} (계좌 비중 ${weight.toFixed(1)}%)`;
+      $('outStopPct').textContent = `손절폭 -${stopPct.toFixed(1)}%`;
+
+      if (target > entry) {
+        const reward = target - entry;
+        const rr = reward / riskPerShare;
+        const breakEven = (1 / (1 + rr)) * 100;
+        $('outRR').textContent = `1 : ${rr.toFixed(2)}`;
+        $('outMinWin').textContent = `손익분기 승률 ${breakEven.toFixed(1)}%`;
+        $('adviceBox').textContent = rr >= 2
+          ? `✅ 손익비 1:${rr.toFixed(1)}! 10번 중 ${Math.ceil(breakEven/10)}번 이상만 맞혀도 계좌가 불어나는 구조입니다.`
+          : `💡 손익비가 1:${rr.toFixed(1)}로 다소 낮습니다. 손절폭을 줄이거나 손익비 1:2 이상 구간을 노려보세요.`;
+      } else {
+        $('outRR').textContent = '-';
+        $('outMinWin').textContent = '목표가 입력 시 계산';
+        $('adviceBox').textContent = `✅ 이 수량(${shares.toLocaleString('ko-KR')}주)만 매수하면 손절 시에도 계좌 전체 손실은 ${risk}% 이내로 제한됩니다.`;
+      }
+    }
+
+    $('currency').addEventListener('change', () => {
+      if ($('currency').value === 'USD') {
+        $('capital').value = 30000; $('entry').value = 350; $('stop').value = 315; $('target').value = 420;
+      } else {
+        $('capital').value = 50000000; $('entry').value = 70000; $('stop').value = 63000; $('target').value = 84000;
+      }
+      calc();
+    });
+
+    document.querySelectorAll('.pbtn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pbtn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        $('riskPct').value = btn.dataset.risk;
+        calc();
+      });
+    });
+
+    ['capital', 'riskPct', 'entry', 'stop', 'target'].forEach((id) => $(id).addEventListener('input', calc));
+    calc();
+  </script>
+</body>
+</html>
